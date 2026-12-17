@@ -28,7 +28,7 @@ models:
         data_tests:
           - unique
           - not_null
-      name: severity_description
+      - name: severity_description
         data_tests:
           - not_null
       - name: is_injury_or_fatal

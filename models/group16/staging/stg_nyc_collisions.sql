@@ -59,7 +59,7 @@ cleaned AS (
             WHEN number_of_persons_injured >= 2 THEN 'Multiple Injuries'
             WHEN number_of_persons_injured = 1 THEN 'Single Injury'                                      
             ELSE 'No Injury'                                                                             
-        END AS severity_key,
+        END AS severity_level,
         1 AS collision_count,
 
         -- Metadata

@@ -11,15 +11,17 @@ models:
       - name: crash_date
         data_tests:
           - not_null
-      - name: severity_key
+      - name: severity_level
         data_tests:
           - not_null
           - accepted_values:
-            - 'Unknown'
-            - 'No Injury'
-            - 'Single Injury'
-            - 'Multiple Injuries'
-            - 'Fatal'
+              arguments:
+                values:
+                - 'Unknown'
+                - 'No Injury'
+                - 'Single Injury'
+                - 'Multiple Injuries'
+                - 'Fatal'
       - name: loaded_at_utc
         description: Time the row was loaded into the warehouse by dbt (UTC). The raw tables have no load timestamp column.
 
