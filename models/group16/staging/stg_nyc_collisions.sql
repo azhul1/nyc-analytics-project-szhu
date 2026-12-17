@@ -54,12 +54,12 @@ cleaned AS (
 
         -- Severity rule from Milestone 3, applied in this order
         CASE
-            WHEN number_of_persons_killed >= 1 THEN 4                                          -- Fatal
-            WHEN number_of_persons_killed IS NULL OR number_of_persons_injured IS NULL THEN 0  -- Unknown
-            WHEN number_of_persons_injured >= 2 THEN 3                                         -- Multiple Injuries
-            WHEN number_of_persons_injured = 1 THEN 2                                          -- Single Injury
-            ELSE 1                                                                             -- No Injury
-        END AS severity_key,
+            WHEN number_of_persons_killed >= 1 THEN 'Fatal'
+            WHEN number_of_persons_killed IS NULL OR number_of_persons_injured IS NULL THEN 'Unknown'
+            WHEN number_of_persons_injured >= 2 THEN 'Multiple Injuries'
+            WHEN number_of_persons_injured = 1 THEN 'Single Injury'                                      
+            ELSE 'No Injury'                                                                             
+        END AS severity_level,
         1 AS collision_count,
 
         -- Metadata

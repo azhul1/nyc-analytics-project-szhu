@@ -18,11 +18,21 @@ models:
           - not_null
 
   - name: dim_crash_severity
-    description: Five crash severity categories with fixed keys 0 to 4.
+    description:  One row per distinct crash severity level. Surrogate keys are automatically generated using dbt_utils.generate_surrogate_key.
     columns:
       - name: severity_key
         data_tests:
           - unique
+          - not_null
+      - name: severity_level
+        data_tests:
+          - unique
+          - not_null
+      - name: severity_description
+        data_tests:
+          - not_null
+      - name: is_injury_or_fatal
+        data_tests:
           - not_null
 
   - name: dim_location

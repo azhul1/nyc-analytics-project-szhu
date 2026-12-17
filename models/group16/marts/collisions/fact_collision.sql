@@ -60,7 +60,7 @@ fact_collision_data AS (
         ON  s.borough  IS NOT DISTINCT FROM l.borough
         AND s.zip_code IS NOT DISTINCT FROM l.zip_code
     LEFT JOIN dim_crash_severity sev
-        ON s.severity_key = sev.severity_key
+        ON s.severity_level = sev.severity_level
 )
 
 SELECT * FROM fact_collision_data
