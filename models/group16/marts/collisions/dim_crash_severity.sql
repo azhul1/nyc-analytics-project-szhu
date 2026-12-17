@@ -1,38 +1,65 @@
-select
-    0 as severity_key,
-    'Unknown' as severity_level,
-    'Not classified as Fatal, and persons killed or injured is missing'
-        as severity_description,
-    false as is_injury_or_fatal
+-- Crash severity dimension
+-- Grain: one row per distinct crash severity level
+-- Surrogate keys are generated automatically using dbt_utils
 
-union all
+WITH stg_collisions AS (
 
-select
-    1,
-    'No Injury',
-    'Persons killed = 0 and persons injured = 0',
-    false
+    SELECT *
+    FROM {{ ref('stg_nyc_collisions') }}
 
-union all
+),
 
-select
-    2,
-    'Single Injury',
-    'Persons killed = 0 and persons injured = 1',
-    true
+distinct_severity AS (
 
-union all
+    SELECT DISTINCT
+        severity_level
 
-select
-    3,
-    'Multiple Injuries',
-    'Persons killed = 0 and persons injured >= 2',
-    true
+    FROM stg_collisions
 
-union all
+    WHERE severity_level IS NOT NULL
 
-select
-    4,
-    'Fatal',
-    'Persons killed >= 1, regardless of persons injured',
-    true
+    UNION DISTINCT
+
+    SELECT 'Unknown' AS severity_level
+
+),
+
+dim_severity AS (
+
+    SELECT
+
+        {{ dbt_utils.generate_surrogate_key([
+            'severity_level'
+        ]) }} AS severity_key,
+
+        severity_level,
+
+        CASE
+            WHEN severity_level = 'Fatal'
+                THEN 'Persons killed >= 1, regardless of persons injured'
+
+            WHEN severity_level = 'Multiple Injuries'
+                THEN 'Persons killed = 0 and persons injured >= 2'
+
+            WHEN severity_level = 'Single Injury'
+                THEN 'Persons killed = 0 and persons injured = 1'
+
+            WHEN severity_level = 'No Injury'
+                THEN 'Persons killed = 0 and persons injured = 0'
+
+            ELSE 'Not classified as Fatal, and persons killed or injured is missing'
+
+        END AS severity_description,
+
+        severity_level IN (
+            'Single Injury',
+            'Multiple Injuries',
+            'Fatal'
+        ) AS is_injury_or_fatal
+
+    FROM distinct_severity
+
+)
+
+SELECT *
+FROM dim_severity
